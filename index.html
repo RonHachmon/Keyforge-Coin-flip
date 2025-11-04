@@ -25,9 +25,32 @@
     <main>
         <div class="coin-container">
             <div class="coin" id="coin" onclick="flipCoin()">
-                <img src="front-key.png" alt="Keyforge Coin" class="coin-image">
+                <img src="front-key.png" alt="Keyforge Coin" class="coin-image" id="coinImage">
             </div>
             <button class="flip-button" onclick="flipCoin()">Flip Coin</button>
+        </div>
+
+        <div class="custom-images-section">
+            <h2>Custom Coin Images</h2>
+            <div class="upload-controls">
+                <div class="upload-group">
+                    <label for="frontImageInput">Front Image:</label>
+                    <input type="file" id="frontImageInput" accept="image/*" onchange="handleFrontImageUpload(event)">
+                    <div class="preview-container">
+                        <img id="frontPreview" class="preview-image" alt="Front preview">
+                    </div>
+                </div>
+
+                <div class="upload-group">
+                    <label for="backImageInput">Back Image:</label>
+                    <input type="file" id="backImageInput" accept="image/*" onchange="handleBackImageUpload(event)">
+                    <div class="preview-container">
+                        <img id="backPreview" class="preview-image" alt="Back preview">
+                    </div>
+                </div>
+            </div>
+
+            <button class="reset-button" onclick="resetToDefault()">Reset to Default</button>
         </div>
     </main>
 
