@@ -121,9 +121,29 @@ main {
     100% { transform: rotateY(0deg); }
 }
 
+/* Toggle Custom Button */
+.toggle-custom-button {
+    background: linear-gradient(45deg, #4a90e2, #67b8f7);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    font-size: 1rem;
+    font-weight: bold;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin: 20px auto;
+    display: block;
+}
+
+.toggle-custom-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(74, 144, 226, 0.4);
+}
+
 /* Custom Images Section */
 .custom-images-section {
-    margin-top: 50px;
+    margin-top: 20px;
     padding: 30px;
     background-color: #16213e;
     border-radius: 15px;
@@ -131,6 +151,17 @@ main {
     max-width: 600px;
     margin-left: auto;
     margin-right: auto;
+    max-height: 1000px;
+    opacity: 1;
+    overflow: hidden;
+    transition: all 0.5s ease-in-out;
+}
+
+.custom-images-section.collapsed {
+    max-height: 0;
+    opacity: 0;
+    padding: 0 30px;
+    margin-top: 0;
 }
 
 .custom-images-section h2 {
@@ -235,9 +266,13 @@ main {
         font-size: 1.5rem;
     }
 
+    .toggle-custom-button {
+        font-size: 0.9rem;
+        padding: 10px 20px;
+    }
+
     .custom-images-section {
         padding: 20px;
-        margin-top: 30px;
     }
 
     .custom-images-section h2 {
