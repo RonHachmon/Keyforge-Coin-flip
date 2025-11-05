@@ -6,79 +6,129 @@ const DEFAULT_BACK_IMAGE = 'back-key.png';
 let currentFrontImage = DEFAULT_FRONT_IMAGE;
 let currentBackImage = DEFAULT_BACK_IMAGE;
 
-// Load custom images from localStorage on page load
-window.addEventListener('DOMContentLoaded', () => {
+// DOM elements cache
+const elements = {
+    coin: null,
+    coinImage: null,
+    flipButton: null,
+    toggleButton: null,
+    customSection: null,
+    frontInput: null,
+    backInput: null,
+    frontPreview: null,
+    backPreview: null,
+    resetButton: null
+};
+
+// Initialize app when DOM is loaded
+document.addEventListener('DOMContentLoaded', () => {
+    initializeElements();
     loadCustomImages();
+    attachEventListeners();
 });
 
-function loadCustomImages() {
+// Cache DOM elements for better performance
+const initializeElements = () => {
+    elements.coin = document.getElementById('coin');
+    elements.coinImage = document.getElementById('coinImage');
+    elements.flipButton = document.querySelector('.flip-button');
+    elements.toggleButton = document.getElementById('toggleCustom');
+    elements.customSection = document.getElementById('customSection');
+    elements.frontInput = document.getElementById('frontImageInput');
+    elements.backInput = document.getElementById('backImageInput');
+    elements.frontPreview = document.getElementById('frontPreview');
+    elements.backPreview = document.getElementById('backPreview');
+    elements.resetButton = document.querySelector('.reset-button');
+};
+
+// Attach all event listeners
+const attachEventListeners = () => {
+    elements.coin?.addEventListener('click', flipCoin);
+    elements.flipButton?.addEventListener('click', flipCoin);
+    elements.toggleButton?.addEventListener('click', toggleCustomSection);
+    elements.frontInput?.addEventListener('change', handleFrontImageUpload);
+    elements.backInput?.addEventListener('change', handleBackImageUpload);
+    elements.resetButton?.addEventListener('click', resetToDefault);
+};
+
+// Toggle custom section visibility
+const toggleCustomSection = () => {
+    const { customSection, toggleButton } = elements;
+    if (!customSection || !toggleButton) return;
+
+    customSection.classList.toggle('collapsed');
+    const isCollapsed = customSection.classList.contains('collapsed');
+    toggleButton.textContent = isCollapsed ? 'Show Custom Coin Options' : 'Hide Custom Coin Options';
+    toggleButton.setAttribute('aria-expanded', !isCollapsed);
+};
+
+// Load custom images from localStorage
+const loadCustomImages = () => {
     const savedFrontImage = localStorage.getItem('customFrontImage');
     const savedBackImage = localStorage.getItem('customBackImage');
 
     if (savedFrontImage) {
         currentFrontImage = savedFrontImage;
-        updatePreview('frontPreview', savedFrontImage);
+        updatePreview(elements.frontPreview, savedFrontImage);
     }
 
     if (savedBackImage) {
         currentBackImage = savedBackImage;
-        updatePreview('backPreview', savedBackImage);
+        updatePreview(elements.backPreview, savedBackImage);
     }
 
     // Update the coin image to show the current front image
-    const coinImage = document.getElementById('coinImage');
-    if (coinImage) {
-        coinImage.src = currentFrontImage;
+    if (elements.coinImage) {
+        elements.coinImage.src = currentFrontImage;
     }
-}
+};
 
-function handleFrontImageUpload(event) {
-    const file = event.target.files[0];
-    if (file && file.type.startsWith('image/')) {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            const imageData = e.target.result;
-            currentFrontImage = imageData;
-            localStorage.setItem('customFrontImage', imageData);
+// Handle front image upload
+const handleFrontImageUpload = (event) => {
+    const file = event.target.files?.[0];
+    if (!file?.type.startsWith('image/')) return;
 
-            // Update preview
-            updatePreview('frontPreview', imageData);
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        const imageData = e.target.result;
+        currentFrontImage = imageData;
+        localStorage.setItem('customFrontImage', imageData);
 
-            // Update coin image
-            const coinImage = document.getElementById('coinImage');
-            if (coinImage) {
-                coinImage.src = currentFrontImage;
-            }
-        };
-        reader.readAsDataURL(file);
-    }
-}
+        updatePreview(elements.frontPreview, imageData);
 
-function handleBackImageUpload(event) {
-    const file = event.target.files[0];
-    if (file && file.type.startsWith('image/')) {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            const imageData = e.target.result;
-            currentBackImage = imageData;
-            localStorage.setItem('customBackImage', imageData);
+        if (elements.coinImage) {
+            elements.coinImage.src = currentFrontImage;
+        }
+    };
+    reader.readAsDataURL(file);
+};
 
-            // Update preview
-            updatePreview('backPreview', imageData);
-        };
-        reader.readAsDataURL(file);
-    }
-}
+// Handle back image upload
+const handleBackImageUpload = (event) => {
+    const file = event.target.files?.[0];
+    if (!file?.type.startsWith('image/')) return;
 
-function updatePreview(previewId, imageSrc) {
-    const preview = document.getElementById(previewId);
-    if (preview) {
-        preview.src = imageSrc;
-        preview.style.display = 'block';
-    }
-}
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        const imageData = e.target.result;
+        currentBackImage = imageData;
+        localStorage.setItem('customBackImage', imageData);
 
-function resetToDefault() {
+        updatePreview(elements.backPreview, imageData);
+    };
+    reader.readAsDataURL(file);
+};
+
+// Update preview image
+const updatePreview = (previewElement, imageSrc) => {
+    if (!previewElement) return;
+
+    previewElement.src = imageSrc;
+    previewElement.style.display = 'block';
+};
+
+// Reset to default images
+const resetToDefault = () => {
     // Clear localStorage
     localStorage.removeItem('customFrontImage');
     localStorage.removeItem('customBackImage');
@@ -88,33 +138,29 @@ function resetToDefault() {
     currentBackImage = DEFAULT_BACK_IMAGE;
 
     // Clear file inputs
-    const frontInput = document.getElementById('frontImageInput');
-    const backInput = document.getElementById('backImageInput');
-    if (frontInput) frontInput.value = '';
-    if (backInput) backInput.value = '';
+    if (elements.frontInput) elements.frontInput.value = '';
+    if (elements.backInput) elements.backInput.value = '';
 
     // Clear previews
-    const frontPreview = document.getElementById('frontPreview');
-    const backPreview = document.getElementById('backPreview');
-    if (frontPreview) {
-        frontPreview.src = '';
-        frontPreview.style.display = 'none';
+    if (elements.frontPreview) {
+        elements.frontPreview.src = '';
+        elements.frontPreview.style.display = 'none';
     }
-    if (backPreview) {
-        backPreview.src = '';
-        backPreview.style.display = 'none';
+    if (elements.backPreview) {
+        elements.backPreview.src = '';
+        elements.backPreview.style.display = 'none';
     }
 
     // Update coin image
-    const coinImage = document.getElementById('coinImage');
-    if (coinImage) {
-        coinImage.src = currentFrontImage;
+    if (elements.coinImage) {
+        elements.coinImage.src = currentFrontImage;
     }
-}
+};
 
-function flipCoin() {
-    const coin = document.getElementById('coin');
-    const coinImage = coin.querySelector('.coin-image');
+// Flip coin animation
+const flipCoin = () => {
+    const { coin, coinImage } = elements;
+    if (!coin || !coinImage) return;
 
     // Remove any existing animation
     coin.classList.remove('flipping');
@@ -123,7 +169,7 @@ function flipCoin() {
     const flipDuration = Math.random() * 0.5 + 0.5;
 
     // Set the animation duration
-    coin.style.animationDuration = flipDuration + 's';
+    coin.style.animationDuration = `${flipDuration}s`;
 
     // Start flipping animation
     setTimeout(() => {
@@ -133,11 +179,7 @@ function flipCoin() {
     // Switch images during flip
     let isShowingFront = true;
     const flipInterval = setInterval(() => {
-        if (isShowingFront) {
-            coinImage.src = currentBackImage;
-        } else {
-            coinImage.src = currentFrontImage;
-        }
+        coinImage.src = isShowingFront ? currentBackImage : currentFrontImage;
         isShowingFront = !isShowingFront;
     }, 150); // Switch every 150ms for visual effect
 
@@ -148,15 +190,10 @@ function flipCoin() {
         // Random final result (50/50 chance)
         const finalResult = Math.random() < 0.5;
 
-        if (finalResult) {
-            coinImage.src = currentFrontImage;
-            console.log('Result: Front');
-        } else {
-            coinImage.src = currentBackImage;
-            console.log('Result: Back');
-        }
+        coinImage.src = finalResult ? currentFrontImage : currentBackImage;
+        console.log(`Result: ${finalResult ? 'Front' : 'Back'}`);
 
         // Remove animation class
         coin.classList.remove('flipping');
     }, flipDuration * 1000);
-}
+};

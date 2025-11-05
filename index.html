@@ -24,18 +24,22 @@
     
     <main>
         <div class="coin-container">
-            <div class="coin" id="coin" onclick="flipCoin()">
+            <div class="coin" id="coin">
                 <img src="front-key.png" alt="Keyforge Coin" class="coin-image" id="coinImage">
             </div>
-            <button class="flip-button" onclick="flipCoin()">Flip Coin</button>
+            <button class="flip-button">Flip Coin</button>
         </div>
 
-        <div class="custom-images-section">
+        <button class="toggle-custom-button" id="toggleCustom" aria-expanded="false">
+            Show Custom Coin Options
+        </button>
+
+        <div class="custom-images-section collapsed" id="customSection">
             <h2>Custom Coin Images</h2>
             <div class="upload-controls">
                 <div class="upload-group">
                     <label for="frontImageInput">Front Image:</label>
-                    <input type="file" id="frontImageInput" accept="image/*" onchange="handleFrontImageUpload(event)">
+                    <input type="file" id="frontImageInput" accept="image/*">
                     <div class="preview-container">
                         <img id="frontPreview" class="preview-image" alt="Front preview">
                     </div>
@@ -43,14 +47,14 @@
 
                 <div class="upload-group">
                     <label for="backImageInput">Back Image:</label>
-                    <input type="file" id="backImageInput" accept="image/*" onchange="handleBackImageUpload(event)">
+                    <input type="file" id="backImageInput" accept="image/*">
                     <div class="preview-container">
                         <img id="backPreview" class="preview-image" alt="Back preview">
                     </div>
                 </div>
             </div>
 
-            <button class="reset-button" onclick="resetToDefault()">Reset to Default</button>
+            <button class="reset-button">Reset to Default</button>
         </div>
     </main>
 
